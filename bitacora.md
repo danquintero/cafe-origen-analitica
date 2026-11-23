@@ -24,3 +24,76 @@ Nota: el valor total de una venta no está guardado; se calcula como `cantidad �
 | 2 | Venta con cantidad 0 | Venta id 8 | La trato como venta anulada: no suma dinero ni unidades y no cuenta como venta válida en el ticket promedio. |
 | 3 | Clientes que se repiten (C01 compra 3 veces; C02 y C03, 2 veces) | Ventas 1, 4, 11 / 2, 7 / 3, 9 | No es un error: un cliente puede comprar varias veces. Para contar ventas uso el `id`, no el cliente. |
 | 4 | Posibles espacios sobrantes en ciudades (ej. "Bogotá ") | Revisar en Moodle | Mismo tratamiento que el caso 1: `trim()` antes de comparar o agrupar. |
+
+
+## MiniReto 2 · Indicadores con ciclos
+
+### Pseudocódigo
+
+**valorVenta(venta)**
+    devolver venta.cantidad × venta.precio
+
+**totalVendido(ventas)**
+    total ← 0
+    para cada venta en ventas:
+        total ← total + valorVenta(venta)
+    devolver total
+
+**unidadesVendidas(ventas)**
+    unidades ← 0
+    para cada venta en ventas:
+        unidades ← unidades + venta.cantidad
+    devolver unidades
+
+**ventaMayor(ventas)**
+    si ventas está vacía: devolver null
+    mayor ← ventas[0]
+    para cada venta en ventas:
+        si valorVenta(venta) > valorVenta(mayor):
+            mayor ← venta
+    devolver mayor
+
+**ticketPromedio(ventas)**
+    total ← 0
+    validas ← 0
+    para cada venta en ventas:
+        si venta.cantidad > 0:
+            total ← total + valorVenta(venta)
+            validas ← validas + 1
+    si validas = 0: devolver 0
+    devolver total ÷ validas
+
+**ventasPorCiudad(ventas, ciudad)**
+    total ← 0
+    para cada venta en ventas:
+        si normalizar(venta.ciudad) = normalizar(ciudad):
+            total ← total + valorVenta(venta)
+    devolver total
+    (normalizar = quitar espacios con trim() y pasar a minúscula con toLowerCase())
+
+### Casos borde: qué devuelve cada función con la lista vacía
+
+| Función | Lista vacía | Por qué |
+|---|---|---|
+| totalVendido | 0 | El ciclo no da vueltas y total queda en 0 |
+| unidadesVendidas | 0 | Igual que totalVendido |
+| ventaMayor | null | No hay ninguna venta que devolver |
+| ticketPromedio | 0 | Se protege la división: 0 ÷ 0 daría NaN |
+| ventasPorCiudad | 0 | No hay ventas que sumar |
+
+### Resultados con la muestra completa
+
+| Función | Resultado |
+|---|---|
+| totalVendido | 985.000 |
+| unidadesVendidas | 21 |
+| ventaMayor | venta id 10 (Pereira, 168.000) |
+| ticketPromedio | 89.545,45 (985.000 ÷ 11 ventas válidas) |
+| ventasPorCiudad("Medellín") | 356.000 (incluye la venta 5, escrita "medellín") |
+
+### Traza 1 · ventasPorCiudad(ventas, "Medellín")
+
+| id | ciudad | ¿coincide? | valor | total |
+|---|---|---|---|---|
+| inicio | | | | 0 |
+|

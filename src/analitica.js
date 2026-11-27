@@ -1,5 +1,8 @@
 // =================== Utilidades ===================
 
+const { ventas } = require("./datos");
+const { generarVentas } = require("./generador");
+
 // Deja un texto sin espacios a los lados y en minúscula
 function normalizar(texto) {
     return texto.trim().toLowerCase();
@@ -148,6 +151,64 @@ function ventasDelDia(ventas, fecha) {
     };
 }
 
+// =================== Día 2 · funciones instrumentadas ===================
+
+
+function totalVendidoContado(ventas, contador) {
+
+    let total = 0
+
+    for (const venta of ventas) {
+
+        contador.operaciones = contador.operaciones + 1
+
+        total = total + valorVenta(venta);
+    }
+
+    return total;
+}
+
+// Igual que ventaMayor, pero cuenta cada venta visitada
+function ventaMayorContado(ventas, contador) {
+    if (ventas.length === 0) {
+        return null;
+    }
+
+    let mayor = ventas[0];
+
+    for (const venta of ventas) {
+        contador.operaciones = contador.operaciones + 1;
+
+        if (valorVenta(venta) > valorVenta(mayor)) {
+            mayor = venta;
+        }
+    }
+
+    return mayor;
+}
+
+// Igual que totalPorCiudad, pero cuenta cada venta visitada
+function totalPorCiudadContado(ventas, contador) {
+    const grupos = {};
+
+    for (const venta of ventas) {
+        contador.operaciones = contador.operaciones + 1;
+        const ciudad = normalizar(venta.ciudad);
+        if (grupos[ciudad] === undefined) {
+            grupos[ciudad] = 0;
+        }
+        grupos[ciudad] = grupos[ciudad] + valorVenta(venta);
+    }
+    return grupos;
+}
+
+// Devuelve la primera venta: siempre 1 operación (O(1))
+function primeraVenta(ventas, contador) {
+    contador.operaciones = contador.operaciones + 1;
+    return ventas[0];
+}
+
+
 module.exports = {
     normalizar,
     valorVenta,
@@ -163,4 +224,8 @@ module.exports = {
     unidadesPorProducto,
     topProductosPorValor,
     ventasDelDia,
+    totalVendidoContado,
+    ventaMayorContado,
+    totalPorCiudadContado,
+    primeraVenta,
 };

@@ -97,3 +97,42 @@ Nota: el valor total de una venta no está guardado; se calcula como `cantidad �
 |---|---|---|---|---|
 | inicio | | | | 0 |
 |
+## MiniReto 5 · ¿Cuánto cuesta cada reporte?
+
+### Predicción (antes de medir)
+Si n se multiplica por 10, el número de operaciones se multiplica por:
+
+| Función | Predicción | Por qué lo creo |
+|---|---|---|
+| totalVendidoContado | ×10 | Tiene un solo ciclo que visita cada venta una vez: con 10 veces más ventas, da 10 veces más vueltas |
+| ventaMayorContado | ×10 | Un solo ciclo que visita y compara cada venta una vez |
+| totalPorCiudadContado | ×10 | Un solo ciclo; lo que hace dentro (normalizar y sumar en el objeto) es trabajo fijo por cada venta |
+| primeraVenta | ×1 (no cambia) | No tiene ciclo: va directo a la posición 0, haya las ventas que haya |
+
+Clasificación esperada: las tres primeras son O(n) (lineales) y primeraVenta es O(1) (constante).
+
+### Resultados (node src/medir.js)
+Se cuenta 1 operación por cada venta visitada.
+
+| n | totalVendido | ventaMayor | totalPorCiudad | primeraVenta |
+|---|---|---|---|---|
+| 100 | 100 | 100 | 100 | 1 |
+| 1.000 | 1.000 | 1.000 | 1.000 | 1 |
+| 10.000 | 10.000 | 10.000 | 10.000 | 1 |
+| 100.000 | 100.000 | 100.000 | 100.000 | 1 |
+
+### Predicción vs. resultado
+| Función | Predicción | Resultado | ¿Acerté? |
+|---|---|---|---|
+| totalVendido | ×10 | ×10 (100 → 1.000 → 10.000 → 100.000) | Sí |
+| ventaMayor | ×10 | ×10 | Sí |
+| totalPorCiudad | ×10 | ×10 | Sí |
+| primeraVenta | ×1 | siempre 1 | Sí |
+
+### Clasificación Big O
+| Función | Big O | Justificación con el código | Justificación con los números |
+|---|---|---|---|
+| totalVendido | O(n) | Un solo for...of que visita cada venta una vez | Las operaciones crecen igual que n |
+| ventaMayor | O(n) | Un solo for...of; dentro, una comparación fija por venta | Las operaciones crecen igual que n |
+| totalPorCiudad | O(n) | Un solo for...of; normalizar y sumar en el objeto es trabajo fijo por venta | Las operaciones crecen igual que n |
+| primeraVenta | O(1) | No tiene ciclo: accede directo a ventas[0] | Siempre 1 operación, sin importar n |
